@@ -10,6 +10,8 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 [autoload]
 
 DataRegistry="*res://scripts/autoload/DataRegistry.gd"
+AudioManager="*res://scripts/autoload/AudioManager.gd"
+IconFactory="*res://scripts/autoload/IconFactory.gd"
 GameState="*res://scripts/autoload/GameState.gd"
 EraManager="*res://scripts/autoload/EraManager.gd"
 TickEngine="*res://scripts/autoload/TickEngine.gd"

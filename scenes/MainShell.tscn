@@ -155,7 +155,7 @@ grow_horizontal = 2
 theme_override_constants/separation = 6
 
 [node name="BtnTab1" type="Button" parent="TabNavigationStrip"]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -163,29 +163,39 @@ button_pressed = true
 text = "[F1] WORLD MAP"
 
 [node name="BtnTab2" type="Button" parent="TabNavigationStrip"]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 text = "[F2] NATIONAL DASHBOARD"
 
 [node name="BtnTab3" type="Button" parent="TabNavigationStrip"]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 text = "[F3] PROVINCE & LOGISTICS"
 
 [node name="BtnTab4" type="Button" parent="TabNavigationStrip"]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 text = "[F4] CITY: NEW ALEXANDRIA (LER: 50.0)"
 
+[node name="BtnSaveGame" type="Button" parent="TabNavigationStrip"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "SAVE [Ctrl+S]"
+
+[node name="BtnLoadGame" type="Button" parent="TabNavigationStrip"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "LOAD [Ctrl+L]"
+
 [node name="BtnReferendum" type="Button" parent="TabNavigationStrip"]
 visible = false
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 text = "[ALLIANCE REFERENDUM]"
 

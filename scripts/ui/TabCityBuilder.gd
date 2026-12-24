@@ -39,11 +39,13 @@ func _ready() -> void:
 	canvas.draw.connect(_on_canvas_draw)
 
 func _select_tool(mode: String, param: String, label_txt: String) -> void:
+	AudioManager.play_sfx("click")
 	tool_mode = mode
 	tool_param = param
 	tool_label.text = "Active: " + label_txt
 
 func _toggle_heatmap() -> void:
+	AudioManager.play_sfx("click")
 	heatmap_traffic = not heatmap_traffic
 	heatmap_btn.text = "Traffic Map: ON" if heatmap_traffic else "Traffic Map: OFF"
 
@@ -105,11 +107,13 @@ func _update_hover_label() -> void:
 		hover_label.text = "Out of Bounds"
 		return
 	var info := "Tile (%d, %d)" % [hover_tile.x, hover_tile.y]
+	if not city.grid_tiles.is_empty():
+		var t_cell: Dictionary = city.grid_tiles[hover_tile.y * city.grid_size + hover_tile.x]
+		info += " [%s | Soil %d%%]" % [String(t_cell.get("terrain", "flat")), int(float(t_cell.get("soil_fertility", 0.6)) * 100.0)]
 	if city.road_graph.has_road(hover_tile):
 		var r_id: String = city.road_graph.road_tiles[hover_tile]
-		var orig_era: int = int(city.road_graph.historic_eras.get(hover_tile, 1))
 		var cong: float = city.road_graph.get_congestion_ratio(hover_tile) * 100.0
-		info += " | %s (Era %d, Cong: %d%%)" % [r_id, orig_era, int(cong)]
+		info += " | Road: %s (Cong: %d%%)" % [r_id, int(cong)]
 	elif city.occupied_tiles.has(hover_tile):
 		var uid: int = city.occupied_tiles[hover_tile]
 		var b: Dictionary = city.placed_buildings.get(uid, {})
@@ -132,8 +136,6 @@ func _apply_tool_at(coord: Vector2i) -> void:
 		var existing_road: String = city.road_graph.road_tiles.get(coord, "")
 		if existing_road == tool_param:
 			return
-
-		# Urban Legacy Historic Road Widening Penalty (Vol 5.3)
 		var actual_cost: float = base_cost
 		var unrest_spike: float = 0.0
 		if existing_road != "":
@@ -141,22 +143,23 @@ func _apply_tool_at(coord: Vector2i) -> void:
 			if orig_era <= 2 and nation.current_era >= 4:
 				actual_cost = base_cost * (1.0 + (float(nation.current_era - orig_era) * 0.75))
 				unrest_spike = 0.8
-
 		if nation.treasury >= actual_cost:
 			nation.treasury -= actual_cost
 			city.city_unrest = clampf(city.city_unrest + unrest_spike, 0.0, 100.0)
 			city.zones.erase(coord)
 			city.road_graph.add_road_tile(coord, tool_param, nation.current_era)
-			if unrest_spike > 0.0:
-				hover_label.text = "LEGACY WIDENING: Paid $%d (+%.1f Unrest, City Unrest: %.1f%%)" % [int(actual_cost), unrest_spike, city.city_unrest]
+			AudioManager.play_sfx("build")
 	elif tool_mode == "zone":
 		if not city.road_graph.has_road(coord) and not city.occupied_tiles.has(coord):
 			city.zones[coord] = tool_param
+			AudioManager.play_sfx("click")
 	elif tool_mode == "building":
-		MicroCitySim.place_building(city, tool_param, coord, nation.current_era, false)
+		if MicroCitySim.place_building(city, tool_param, coord, nation.current_era, false):
+			AudioManager.play_sfx("build")
 	elif tool_mode == "bulldoze":
 		if city.road_graph.has_road(coord):
 			city.road_graph.remove_road_tile(coord)
+			AudioManager.play_sfx("build")
 		elif city.occupied_tiles.has(coord):
 			var uid: int = city.occupied_tiles[coord]
 			var b: Dictionary = city.placed_buildings.get(uid, {})
@@ -166,6 +169,7 @@ func _apply_tool_at(coord: Vector2i) -> void:
 				for dy in range(sz.y):
 					city.occupied_tiles.erase(orig + Vector2i(dx, dy))
 			city.placed_buildings.erase(uid)
+			AudioManager.play_sfx("build")
 		elif city.zones.has(coord):
 			city.zones.erase(coord)
 
@@ -177,6 +181,32 @@ func _on_canvas_draw() -> void:
 
 	var grid_rect := Rect2(cam_offset, Vector2(256.0 * step, 256.0 * step))
 	canvas.draw_rect(grid_rect, Color(0.11, 0.16, 0.12, 1.0), true)
+
+	var min_x: int = clampi(int(floor(-cam_offset.x / step)) - 1, 0, 255)
+	var max_x: int = clampi(int(ceil((canvas.size.x - cam_offset.x) / step)) + 1, 0, 255)
+	var min_y: int = clampi(int(floor(-cam_offset.y / step)) - 1, 0, 255)
+	var max_y: int = clampi(int(ceil((canvas.size.y - cam_offset.y) / step)) + 1, 0, 255)
+
+	if not city.grid_tiles.is_empty():
+		for y in range(min_y, max_y + 1):
+			for x in range(min_x, max_x + 1):
+				var t_cell: Dictionary = city.grid_tiles[y * city.grid_size + x]
+				var t_name: String = String(t_cell.get("terrain", "flat_land"))
+				var fert: float = float(t_cell.get("soil_fertility", 0.6))
+				var forest: float = float(t_cell.get("forest_density", 0.2))
+				var t_col := Color(0.12, 0.18, 0.13, 1.0)
+				if t_name == "river":
+					t_col = Color(0.12, 0.42, 0.72, 1.0)
+				elif t_name == "mineral_deposit":
+					t_col = Color(0.32, 0.28, 0.36, 1.0)
+				elif t_name == "hill":
+					t_col = Color(0.24, 0.25, 0.21, 1.0)
+				elif fert > 0.85:
+					t_col = Color(0.16, 0.24, 0.14, 1.0)
+				elif forest > 0.70:
+					t_col = Color(0.08, 0.15, 0.09, 1.0)
+				canvas.draw_rect(Rect2(cam_offset + Vector2(x, y) * step, Vector2(step, step)), t_col, true)
+
 	canvas.draw_rect(grid_rect, Color(0.28, 0.42, 0.30, 1.0), false, 2.0)
 
 	for coord in city.zones.keys():
@@ -200,18 +230,10 @@ func _on_canvas_draw() -> void:
 		var orig: Vector2i = b["origin"]
 		var sz: Vector2i = b["size"]
 		var b_def: Dictionary = DataRegistry.get_building(b["building_id"])
-		var cat: String = b_def.get("category", "")
-		var b_col := Color(0.30, 0.55, 0.85, 1.0)
-		if cat == "agriculture":
-			b_col = Color(0.45, 0.72, 0.22, 1.0)
-		elif cat == "industrial":
-			b_col = Color(0.85, 0.55, 0.15, 1.0)
-		elif cat == "utility":
-			b_col = Color(0.15, 0.75, 0.85, 1.0)
-		elif cat == "edge_node":
-			b_col = Color(0.85, 0.25, 0.45, 1.0)
-		var rect := Rect2(cam_offset + Vector2(orig) * step + Vector2(2, 2), Vector2(sz) * step - Vector2(4, 4))
-		canvas.draw_rect(rect, b_col, true)
+		var cat: String = String(b_def.get("category", "civic"))
+		var tex: Texture2D = IconFactory.get_icon(cat)
+		var rect := Rect2(cam_offset + Vector2(orig) * step + Vector2(1, 1), Vector2(sz) * step - Vector2(2, 2))
+		canvas.draw_texture_rect(tex, rect, false)
 
 	for agent in city.commuters:
 		var path: PackedVector2Array = agent["path"]
