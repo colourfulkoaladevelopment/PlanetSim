@@ -1,4 +1,6 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/TabWorldMap.gd" id="1"]
 
 [node name="TabWorldMap" type="Control"]
 layout_mode = 3
@@ -7,25 +9,101 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1")
 
-[node name="Bg" type="ColorRect" parent="."]
+[node name="WorldCanvas" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.07, 0.11, 0.16, 1)
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="CenterLabel" type="Label" parent="."]
+[node name="LeftDrawer" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -30.0
-offset_right = 260.0
-offset_bottom = 30.0
-text = "TAB 1: WORLD MAP, DIPLOMACY & ORBITAL OVERLAY (Sprint 5)"
-horizontal_alignment = 1
-vertical_alignment = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 382.0
+offset_bottom = -12.0
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="LeftDrawer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "PROVINCE: HEARTLAND PROVINCE"
+
+[node name="InfoLabel" type="Label" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Owner: United Sovereign Republic"
+
+[node name="BtnDeclareWar" type="Button" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "DECLARE WAR"
+
+[node name="BtnRecruitInf" type="Button" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Recruit Line Infantry ($400)"
+
+[node name="BtnRecruitArmor" type="Button" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Recruit Heavy Armor ($1,600)"
+
+[node name="BtnMoveDiv" type="Button" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Move / Advance Divisions"
+
+[node name="BtnCyberStrike" type="Button" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Cyber Blackout City (500 Intel)"
+
+[node name="BtnOrbitalStrike" type="Button" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Strategic / Orbital Strike ($5k + 250 Intel)"
+
+[node name="EventLogLabel" type="Label" parent="LeftDrawer/VBox"]
+layout_mode = 2
+text = "Click any province on the map to inspect or command."
+autowrap_mode = 3
+
+[node name="RightStellarDrawer" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="RightStellarDrawer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StellarInfoLabel" type="Label" parent="RightStellarDrawer/VBox"]
+layout_mode = 2
+text = "ERA 8 STELLAR & ENDGAME"
+autowrap_mode = 3
+
+[node name="BtnAdvanceStellar" type="Button" parent="RightStellarDrawer/VBox"]
+layout_mode = 2
+text = "Advance to Era 8 (Test)"
+
+[node name="BtnLaunchVanguard" type="Button" parent="RightStellarDrawer/VBox"]
+layout_mode = 2
+text = "Launch Robotic Vanguard ($5k)"
+
+[node name="BtnLaunchColony" type="Button" parent="RightStellarDrawer/VBox"]
+layout_mode = 2
+text = "Launch Human Colony Ship ($15k)"
+
+[node name="BtnFormGlobalAlliance" type="Button" parent="RightStellarDrawer/VBox"]
+layout_mode = 2
+text = "Form Global Alliance (Test Ref)"

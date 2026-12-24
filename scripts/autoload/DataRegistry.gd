@@ -25,6 +25,8 @@ func _load_all_data() -> void:
 		roads_transit[String(item["id"])] = item
 	for item in _read_json("res://data/tech_tree.json").get("technologies", []):
 		tech_tree[String(item["id"])] = item
+	for item in _read_json("res://data/units.json").get("units", []):
+		units[String(item["id"])] = item
 
 func _read_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -44,6 +46,7 @@ func _compute_manifest_hash() -> void:
 	ctx.update(JSON.stringify(buildings).to_utf8_buffer())
 	ctx.update(JSON.stringify(roads_transit).to_utf8_buffer())
 	ctx.update(JSON.stringify(tech_tree).to_utf8_buffer())
+	ctx.update(JSON.stringify(units).to_utf8_buffer())
 	data_manifest_hash = ctx.finish().hex_encode()
 
 func get_era(era_id: int) -> Dictionary:
@@ -60,3 +63,6 @@ func get_road(r_id: String) -> Dictionary:
 
 func get_tech(t_id: String) -> Dictionary:
 	return tech_tree.get(t_id, {})
+
+func get_unit(u_id: String) -> Dictionary:
+	return units.get(u_id, {})
