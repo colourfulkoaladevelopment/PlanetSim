@@ -3,9 +3,16 @@ extends Control
 const TILE_PX: float = 24.0
 
 @onready var canvas: Control = $MapViewport/CityCanvas
-@onready var tool_label: Label = $BottomDock/HBox/SelectedToolLabel
-@onready var hover_label: Label = $BottomDock/HBox/HoverInfoLabel
-@onready var heatmap_btn: Button = $BottomDock/HBox/BtnHeatmap
+@onready var cat_tabs: Array[Button] = [
+	$BottomDock/VBox/CategoryBar/CatRoads,
+	$BottomDock/VBox/CategoryBar/CatZones,
+	$BottomDock/VBox/CategoryBar/CatBuildings,
+	$BottomDock/VBox/CategoryBar/CatTools
+]
+@onready var item_row: HBoxContainer = $BottomDock/VBox/ItemRow
+@onready var heatmap_btn: Button = $BottomDock/VBox/CategoryBar/BtnHeatmap
+@onready var inspector_title: Label = $InspectorCard/VBox/TitleLabel
+@onready var inspector_body: Label = $InspectorCard/VBox/BodyLabel
 
 var cam_offset: Vector2 = Vector2(-2100.0, -2600.0)
 var cam_zoom: float = 1.0
@@ -13,9 +20,41 @@ var is_panning: bool = false
 var is_painting: bool = false
 var heatmap_traffic: bool = false
 
+var active_cat: int = 0
 var tool_mode: String = "road"
 var tool_param: String = "dirt_path"
+var tool_display: String = "Dirt Path ($10/tile)"
 var hover_tile: Vector2i = Vector2i(128, 128)
+
+const CATALOG_BY_CAT := [
+	[
+		{"mode": "road", "param": "dirt_path", "label": "Dirt Path ($10)", "icon": "caravan_gate"},
+		{"mode": "road", "param": "cobblestone_street", "label": "Cobblestone ($25)", "icon": "stone_quarry"},
+		{"mode": "road", "param": "brick_avenue", "label": "Brick Avenue ($60)", "icon": "elder_council"},
+		{"mode": "road", "param": "freight_rail_track", "label": "Freight Rail ($120)", "icon": "freight_railhead"},
+		{"mode": "road", "param": "paved_highway", "label": "Highway ($150)", "icon": "highway_interchange"}
+	],
+	[
+		{"mode": "zone", "param": "residential", "label": "Residential Zone", "icon": "elder_council"},
+		{"mode": "zone", "param": "commercial", "label": "Commercial Zone", "icon": "market_square"},
+		{"mode": "zone", "param": "industrial", "label": "Industrial Zone", "icon": "steel_foundry"},
+		{"mode": "zone", "param": "agriculture", "label": "Agriculture Zone", "icon": "subsistence_farm"}
+	],
+	[
+		{"mode": "building", "param": "subsistence_farm", "label": "Farm ($150)", "icon": "subsistence_farm"},
+		{"mode": "building", "param": "timber_camp", "label": "Timber Camp ($120)", "icon": "timber_camp"},
+		{"mode": "building", "param": "stone_quarry", "label": "Quarry ($180)", "icon": "stone_quarry"},
+		{"mode": "building", "param": "village_well", "label": "Well ($80)", "icon": "village_well"},
+		{"mode": "building", "param": "granary", "label": "Granary ($200)", "icon": "granary"},
+		{"mode": "building", "param": "caravan_gate", "label": "Export Gate ($300)", "icon": "caravan_gate"},
+		{"mode": "building", "param": "steel_foundry", "label": "Steel Foundry ($2.5k)", "icon": "steel_foundry"},
+		{"mode": "building", "param": "orbital_ring_tether", "label": "Orbital Tether ($400k)", "icon": "orbital_ring_tether"}
+	],
+	[
+		{"mode": "inspect", "param": "", "label": "Inspect Tile", "icon": "elder_council"},
+		{"mode": "bulldoze", "param": "", "label": "Bulldoze / Clear", "icon": "barracks"}
+	]
+]
 
 func _ready() -> void:
 	$MapViewport.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -26,28 +65,50 @@ func _ready() -> void:
 	TickEngine.micro_logic_tick.connect(_on_logic_tick)
 	TickEngine.macro_daily_tick.connect(_on_daily_tick)
 
-	$BottomDock/HBox/BtnDirtRoad.pressed.connect(func() -> void: _select_tool("road", "dirt_path", "Dirt Path ($10/tile)"))
-	$BottomDock/HBox/BtnCobbleRoad.pressed.connect(func() -> void: _select_tool("road", "cobblestone_street", "Cobblestone ($25/tile)"))
-	$BottomDock/HBox/BtnHighway.pressed.connect(func() -> void: _select_tool("road", "paved_highway", "Highway ($150/tile + Legacy Check)"))
-	$BottomDock/HBox/BtnZoneRes.pressed.connect(func() -> void: _select_tool("zone", "residential", "Zone: Residential"))
-	$BottomDock/HBox/BtnZoneInd.pressed.connect(func() -> void: _select_tool("zone", "industrial", "Zone: Industrial"))
-	$BottomDock/HBox/BtnFarm.pressed.connect(func() -> void: _select_tool("building", "subsistence_farm", "Build: Farm ($150)"))
-	$BottomDock/HBox/BtnWell.pressed.connect(func() -> void: _select_tool("building", "village_well", "Build: Well ($80)"))
-	$BottomDock/HBox/BtnGate.pressed.connect(func() -> void: _select_tool("building", "caravan_gate", "Build: Export Gate ($300)"))
-	$BottomDock/HBox/BtnBulldoze.pressed.connect(func() -> void: _select_tool("bulldoze", "", "Bulldoze Tool"))
+	for i in range(cat_tabs.size()):
+		var idx: int = i
+		cat_tabs[i].pressed.connect(func() -> void: _switch_category(idx))
 	heatmap_btn.pressed.connect(_toggle_heatmap)
 	canvas.draw.connect(_on_canvas_draw)
+	_switch_category(0)
+	_update_inspector()
+
+func _switch_category(cat_idx: int) -> void:
+	AudioManager.play_sfx("click")
+	active_cat = cat_idx
+	for i in range(cat_tabs.size()):
+		cat_tabs[i].button_pressed = (i == cat_idx)
+
+	for child in item_row.get_children():
+		child.queue_free()
+
+	var entries: Array = CATALOG_BY_CAT[cat_idx]
+	for entry in entries:
+		var btn := Button.new()
+		btn.text = String(entry["label"])
+		btn.icon = IconFactory.get_building_icon(String(entry["icon"]))
+		btn.custom_minimum_size = Vector2(165, 42)
+		var m: String = String(entry["mode"])
+		var p: String = String(entry["param"])
+		var lbl: String = String(entry["label"])
+		btn.pressed.connect(func() -> void: _select_tool(m, p, lbl))
+		item_row.add_child(btn)
+
+	if not entries.is_empty():
+		var first: Dictionary = entries[0]
+		_select_tool(String(first["mode"]), String(first["param"]), String(first["label"]))
 
 func _select_tool(mode: String, param: String, label_txt: String) -> void:
 	AudioManager.play_sfx("click")
 	tool_mode = mode
 	tool_param = param
-	tool_label.text = "Active: " + label_txt
+	tool_display = label_txt
+	_update_inspector()
 
 func _toggle_heatmap() -> void:
 	AudioManager.play_sfx("click")
 	heatmap_traffic = not heatmap_traffic
-	heatmap_btn.text = "Traffic Map: ON" if heatmap_traffic else "Traffic Map: OFF"
+	heatmap_btn.text = "Traffic Overlay: ON" if heatmap_traffic else "Traffic Overlay: OFF"
 
 func _physics_process(delta: float) -> void:
 	if not visible:
@@ -97,30 +158,40 @@ func _gui_input(event: InputEvent) -> void:
 			cam_offset += event.relative
 		var world_pos: Vector2 = (event.position - cam_offset) / (TILE_PX * cam_zoom)
 		hover_tile = Vector2i(int(floor(world_pos.x)), int(floor(world_pos.y)))
-		_update_hover_label()
+		_update_inspector()
 		if is_painting:
 			_apply_tool_at(hover_tile)
 
-func _update_hover_label() -> void:
+func _update_inspector() -> void:
 	var city: CityData = GameState.get_active_city()
-	if city == null or not city.road_graph.is_valid_coord(hover_tile):
-		hover_label.text = "Out of Bounds"
+	if city == null:
 		return
-	var info := "Tile (%d, %d)" % [hover_tile.x, hover_tile.y]
+	inspector_title.text = "TOOL: %s" % tool_display.to_upper()
+	if not city.road_graph.is_valid_coord(hover_tile):
+		inspector_body.text = "Cursor: Out of 256x256 bounds\nWASD / Right-Drag: Pan | Wheel: Zoom"
+		return
+
+	var lines := "Tile (%d, %d) — %s\n" % [hover_tile.x, hover_tile.y, city.display_name]
 	if not city.grid_tiles.is_empty():
 		var t_cell: Dictionary = city.grid_tiles[hover_tile.y * city.grid_size + hover_tile.x]
-		info += " [%s | Soil %d%%]" % [String(t_cell.get("terrain", "flat")), int(float(t_cell.get("soil_fertility", 0.6)) * 100.0)]
+		lines += "Terrain: %s | Fertility: %d%%\n" % [String(t_cell.get("terrain", "flat_land")).capitalize(), int(float(t_cell.get("soil_fertility", 0.6)) * 100.0)]
+
 	if city.road_graph.has_road(hover_tile):
 		var r_id: String = city.road_graph.road_tiles[hover_tile]
-		var cong: float = city.road_graph.get_congestion_ratio(hover_tile) * 100.0
-		info += " | Road: %s (Cong: %d%%)" % [r_id, int(cong)]
+		var cong: int = int(city.road_graph.get_congestion_ratio(hover_tile) * 100.0)
+		lines += "Road: %s (Congestion: %d%%)\n" % [r_id.capitalize(), cong]
 	elif city.occupied_tiles.has(hover_tile):
 		var uid: int = city.occupied_tiles[hover_tile]
 		var b: Dictionary = city.placed_buildings.get(uid, {})
-		info += " | Building: %s" % String(b.get("building_id", ""))
+		var b_def: Dictionary = DataRegistry.get_building(String(b.get("building_id", "")))
+		lines += "Building: %s\nBuffer: %.1f u\n" % [String(b_def.get("display_name", "Structure")), float(b.get("output_buffer", 0.0))]
 	elif city.zones.has(hover_tile):
-		info += " | Zone: %s" % String(city.zones[hover_tile])
-	hover_label.text = info
+		lines += "Zone: %s (Awaiting growth)\n" % String(city.zones[hover_tile]).capitalize()
+	else:
+		lines += "Status: Empty Land\n"
+
+	lines += "City LER: %.2f | Unrest: %.1f%% | Pop: %d" % [city.logistics_efficiency_rating, city.city_unrest, city.population]
+	inspector_body.text = lines
 
 func _apply_tool_at(coord: Vector2i) -> void:
 	var city: CityData = GameState.get_active_city()
@@ -172,6 +243,7 @@ func _apply_tool_at(coord: Vector2i) -> void:
 			AudioManager.play_sfx("build")
 		elif city.zones.has(coord):
 			city.zones.erase(coord)
+	_update_inspector()
 
 func _on_canvas_draw() -> void:
 	var city: CityData = GameState.get_active_city()
@@ -211,7 +283,13 @@ func _on_canvas_draw() -> void:
 
 	for coord in city.zones.keys():
 		var z_type: String = city.zones[coord]
-		var z_col := Color(0.2, 0.7, 0.3, 0.45) if z_type == "residential" else Color(0.85, 0.65, 0.15, 0.45)
+		var z_col := Color(0.2, 0.75, 0.35, 0.45)
+		if z_type == "commercial":
+			z_col = Color(0.2, 0.55, 0.90, 0.45)
+		elif z_type == "industrial":
+			z_col = Color(0.85, 0.60, 0.15, 0.45)
+		elif z_type == "agriculture":
+			z_col = Color(0.65, 0.80, 0.20, 0.45)
 		canvas.draw_rect(Rect2(cam_offset + Vector2(coord) * step, Vector2(step, step)), z_col, true)
 
 	for coord in city.road_graph.road_tiles.keys():
@@ -219,6 +297,10 @@ func _on_canvas_draw() -> void:
 		var r_col := Color(0.45, 0.38, 0.30, 1.0)
 		if r_id == "cobblestone_street":
 			r_col = Color(0.55, 0.55, 0.60, 1.0)
+		elif r_id == "brick_avenue":
+			r_col = Color(0.62, 0.34, 0.28, 1.0)
+		elif r_id == "freight_rail_track":
+			r_col = Color(0.25, 0.48, 0.68, 1.0)
 		elif r_id == "paved_highway":
 			r_col = Color(0.22, 0.24, 0.28, 1.0)
 		if heatmap_traffic:
@@ -226,13 +308,16 @@ func _on_canvas_draw() -> void:
 			r_col = Color(0.15, 0.85, 0.25, 1.0).lerp(Color(0.95, 0.15, 0.15, 1.0), cong)
 		canvas.draw_rect(Rect2(cam_offset + Vector2(coord) * step, Vector2(step, step)), r_col, true)
 
+	# Draw Unique Per-Building 32x32 Sprites with Drop Shadows
 	for b in city.placed_buildings.values():
 		var orig: Vector2i = b["origin"]
 		var sz: Vector2i = b["size"]
-		var b_def: Dictionary = DataRegistry.get_building(b["building_id"])
+		var b_id: String = String(b["building_id"])
+		var b_def: Dictionary = DataRegistry.get_building(b_id)
 		var cat: String = String(b_def.get("category", "civic"))
-		var tex: Texture2D = IconFactory.get_icon(cat)
+		var tex: Texture2D = IconFactory.get_building_icon(b_id, cat)
 		var rect := Rect2(cam_offset + Vector2(orig) * step + Vector2(1, 1), Vector2(sz) * step - Vector2(2, 2))
+		canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), rect.size), Color(0, 0, 0, 0.45), true)
 		canvas.draw_texture_rect(tex, rect, false)
 
 	for agent in city.commuters:
@@ -251,4 +336,4 @@ func _on_canvas_draw() -> void:
 
 	if city.road_graph.is_valid_coord(hover_tile):
 		var h_rect := Rect2(cam_offset + Vector2(hover_tile) * step, Vector2(step, step))
-		canvas.draw_rect(h_rect, Color(1.0, 1.0, 1.0, 0.85), false, 2.0)
+		canvas.draw_rect(h_rect, Color(1.0, 1.0, 1.0, 0.9), false, 2.0)

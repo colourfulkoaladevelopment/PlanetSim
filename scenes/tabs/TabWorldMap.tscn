@@ -25,7 +25,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 12.0
 offset_top = 12.0
-offset_right = 382.0
+offset_right = 410.0
 offset_bottom = -12.0
 grow_vertical = 2
 
@@ -40,6 +40,7 @@ text = "PROVINCE: HEARTLAND PROVINCE"
 [node name="InfoLabel" type="Label" parent="LeftDrawer/VBox"]
 layout_mode = 2
 text = "Owner: United Sovereign Republic"
+autowrap_mode = 3
 
 [node name="BtnDeclareWar" type="Button" parent="LeftDrawer/VBox"]
 layout_mode = 2
@@ -76,7 +77,7 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -330.0
+offset_left = -360.0
 offset_top = 12.0
 offset_right = -12.0
 offset_bottom = -12.0

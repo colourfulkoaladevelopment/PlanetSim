@@ -17,7 +17,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -76.0
+offset_bottom = -114.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -29,67 +29,85 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="InspectorCard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -255.0
+offset_right = -12.0
+offset_bottom = -126.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="InspectorCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="InspectorCard/VBox"]
+layout_mode = 2
+text = "TOOL: DIRT PATH ($10/TILE)"
+
+[node name="BodyLabel" type="Label" parent="InspectorCard/VBox"]
+layout_mode = 2
+text = "Tile (128, 128)"
+autowrap_mode = 3
+
 [node name="BottomDock" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
+offset_top = -114.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="HBox" type="HBoxContainer" parent="BottomDock"]
+[node name="VBox" type="VBoxContainer" parent="BottomDock"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="BtnDirtRoad" type="Button" parent="BottomDock/HBox"]
+[node name="CategoryBar" type="HBoxContainer" parent="BottomDock/VBox"]
 layout_mode = 2
-text = "Dirt Road ($10)"
+theme_override_constants/separation = 8
 
-[node name="BtnCobbleRoad" type="Button" parent="BottomDock/HBox"]
+[node name="CatRoads" type="Button" parent="BottomDock/VBox/CategoryBar"]
+custom_minimum_size = Vector2(140, 32)
 layout_mode = 2
-text = "Cobble ($25)"
+toggle_mode = true
+button_pressed = true
+text = "1. ROADS & RAIL"
 
-[node name="BtnHighway" type="Button" parent="BottomDock/HBox"]
+[node name="CatZones" type="Button" parent="BottomDock/VBox/CategoryBar"]
+custom_minimum_size = Vector2(140, 32)
 layout_mode = 2
-text = "Highway ($150)"
+toggle_mode = true
+text = "2. ZONES"
 
-[node name="BtnZoneRes" type="Button" parent="BottomDock/HBox"]
+[node name="CatBuildings" type="Button" parent="BottomDock/VBox/CategoryBar"]
+custom_minimum_size = Vector2(140, 32)
 layout_mode = 2
-text = "Zone: Res"
+toggle_mode = true
+text = "3. BUILDINGS"
 
-[node name="BtnZoneInd" type="Button" parent="BottomDock/HBox"]
+[node name="CatTools" type="Button" parent="BottomDock/VBox/CategoryBar"]
+custom_minimum_size = Vector2(140, 32)
 layout_mode = 2
-text = "Zone: Ind"
+toggle_mode = true
+text = "4. TOOLS"
 
-[node name="BtnFarm" type="Button" parent="BottomDock/HBox"]
-layout_mode = 2
-text = "Farm ($150)"
-
-[node name="BtnWell" type="Button" parent="BottomDock/HBox"]
-layout_mode = 2
-text = "Well ($80)"
-
-[node name="BtnGate" type="Button" parent="BottomDock/HBox"]
-layout_mode = 2
-text = "Export Gate ($300)"
-
-[node name="BtnBulldoze" type="Button" parent="BottomDock/HBox"]
-layout_mode = 2
-text = "Bulldoze"
-
-[node name="BtnHeatmap" type="Button" parent="BottomDock/HBox"]
-layout_mode = 2
-text = "Traffic Map: OFF"
-
-[node name="SelectedToolLabel" type="Label" parent="BottomDock/HBox"]
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-text = "Active: Dirt Path ($10/tile)"
-
-[node name="HoverInfoLabel" type="Label" parent="BottomDock/HBox"]
+[node name="Spacer" type="Control" parent="BottomDock/VBox/CategoryBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "WASD: Pan | Wheel: Zoom | Left-Click: Build"
-horizontal_alignment = 2
+
+[node name="BtnHeatmap" type="Button" parent="BottomDock/VBox/CategoryBar"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+text = "Traffic Overlay: OFF"
+
+[node name="ItemRow" type="HBoxContainer" parent="BottomDock/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
