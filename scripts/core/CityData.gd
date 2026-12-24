@@ -21,3 +21,13 @@ var water_factor: float = 1.0
 var population: int = 2500
 var grid_tiles: Array = []
 var buildings: Dictionary = {}
+
+var road_graph: RoadGraph = RoadGraph.new()
+var zones: Dictionary = {}              # Vector2i -> String ("residential", "commercial", "industrial", "agriculture")
+var placed_buildings: Dictionary = {}   # int -> Dictionary (instance data)
+var occupied_tiles: Dictionary = {}     # Vector2i -> int (building instance id)
+var next_building_uid: int = 1
+
+var commuters: Array[Dictionary] = []
+var freight_vehicles: Array[Dictionary] = []
+var trip_efficiency_samples: Array[float] = []

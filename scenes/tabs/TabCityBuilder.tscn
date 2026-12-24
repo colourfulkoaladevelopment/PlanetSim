@@ -1,4 +1,6 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/TabCityBuilder.gd" id="1"]
 
 [node name="TabCityBuilder" type="Control"]
 layout_mode = 3
@@ -7,25 +9,87 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1")
 
-[node name="Bg" type="ColorRect" parent="."]
+[node name="MapViewport" type="Control" parent="."]
+clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.08, 0.13, 0.09, 1)
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="CenterLabel" type="Label" parent="."]
+[node name="CityCanvas" type="Control" parent="MapViewport"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -30.0
-offset_right = 260.0
-offset_bottom = 30.0
-text = "TAB 4: 256x256 STREET-LEVEL CITY BUILDER & TRAFFIC SIM (Sprint 2)"
-horizontal_alignment = 1
-vertical_alignment = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BottomDock" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HBox" type="HBoxContainer" parent="BottomDock"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnDirtRoad" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Dirt Road ($10)"
+
+[node name="BtnCobbleRoad" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Cobble ($25)"
+
+[node name="BtnHighway" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Highway ($150)"
+
+[node name="BtnZoneRes" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Zone: Res"
+
+[node name="BtnZoneInd" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Zone: Ind"
+
+[node name="BtnFarm" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Farm ($150)"
+
+[node name="BtnWell" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Well ($80)"
+
+[node name="BtnGate" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Export Gate ($300)"
+
+[node name="BtnBulldoze" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Bulldoze"
+
+[node name="BtnHeatmap" type="Button" parent="BottomDock/HBox"]
+layout_mode = 2
+text = "Traffic Map: OFF"
+
+[node name="SelectedToolLabel" type="Label" parent="BottomDock/HBox"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Active: Dirt Path ($10/tile)"
+
+[node name="HoverInfoLabel" type="Label" parent="BottomDock/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "WASD: Pan | Wheel: Zoom | Left-Click: Build"
+horizontal_alignment = 2
