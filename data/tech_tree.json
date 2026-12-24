@@ -1,0 +1,28 @@
+{
+  "technologies": [
+	{"id": "bronze_metallurgy", "display_name": "Bronze Metallurgy", "era": 1, "research_point_cost": 120.0, "prerequisites": [], "modifiers": {"industrial_bonus": 0.05}},
+	{"id": "wheel_and_axle", "display_name": "Wheel & Cart Axles", "era": 1, "research_point_cost": 150.0, "prerequisites": [], "modifiers": {"freight_speed": 0.05}},
+	{"id": "civic_masonry", "display_name": "Civic Masonry", "era": 1, "research_point_cost": 180.0, "prerequisites": [], "modifiers": {"unrest_decay": 0.5}},
+	{"id": "feudal_guilds", "display_name": "Feudal Craft Guilds", "era": 2, "research_point_cost": 400.0, "prerequisites": ["bronze_metallurgy"], "modifiers": {"industrial_bonus": 0.08}},
+	{"id": "aqueduct_engineering", "display_name": "Aqueduct Engineering", "era": 2, "research_point_cost": 450.0, "prerequisites": ["civic_masonry"], "modifiers": {"water_cap": 0.15}},
+	{"id": "crop_rotation_tech", "display_name": "Three-Field Crop Rotation", "era": 2, "research_point_cost": 500.0, "prerequisites": ["wheel_and_axle"], "modifiers": {"food_yield": 0.10}},
+	{"id": "siege_mechanics", "display_name": "Torsion Siege Mechanics", "era": 2, "research_point_cost": 550.0, "prerequisites": ["feudal_guilds"], "modifiers": {"siege_attack": 0.15}},
+	{"id": "steam_locomotion", "display_name": "Steam Locomotion", "era": 3, "research_point_cost": 1400.0, "prerequisites": ["wheel_and_axle"], "modifiers": {"rail_unlock": 1.0}},
+	{"id": "bessemer_steel", "display_name": "Bessemer Steel Process", "era": 3, "research_point_cost": 1600.0, "prerequisites": ["feudal_guilds"], "modifiers": {"steel_yield": 0.15}},
+	{"id": "coal_turbines", "display_name": "Coal Power Turbines", "era": 3, "research_point_cost": 1800.0, "prerequisites": ["steam_locomotion"], "modifiers": {"power_output": 0.15}},
+	{"id": "rifled_artillery", "display_name": "Rifled Artillery", "era": 3, "research_point_cost": 2000.0, "prerequisites": ["bessemer_steel"], "modifiers": {"artillery_attack": 0.20}},
+	{"id": "internal_combustion", "display_name": "Internal Combustion", "era": 4, "research_point_cost": 4500.0, "prerequisites": ["steam_locomotion"], "modifiers": {"armor_unlock": 1.0}},
+	{"id": "petrochemicals", "display_name": "Petrochemical Refining", "era": 4, "research_point_cost": 5000.0, "prerequisites": ["coal_turbines"], "modifiers": {"fuel_yield": 0.20}},
+	{"id": "aerodynamics", "display_name": "Military Aerodynamics", "era": 4, "research_point_cost": 5500.0, "prerequisites": ["internal_combustion"], "modifiers": {"air_unlock": 1.0}},
+	{"id": "nuclear_fission", "display_name": "Nuclear Fission Reactors", "era": 5, "research_point_cost": 12000.0, "prerequisites": ["petrochemicals"], "modifiers": {"nuclear_unlock": 1.0}},
+	{"id": "interstate_planning", "display_name": "Interstate Highway Grid", "era": 5, "research_point_cost": 11000.0, "prerequisites": ["internal_combustion"], "modifiers": {"highway_cap": 0.20}},
+	{"id": "semiconductor_lithography", "display_name": "Semiconductor Lithography", "era": 6, "research_point_cost": 28000.0, "prerequisites": ["nuclear_fission"], "modifiers": {"chip_unlock": 1.0}},
+	{"id": "autonomous_drones", "display_name": "Autonomous Drone Swarms", "era": 6, "research_point_cost": 32000.0, "prerequisites": ["semiconductor_lithography"], "modifiers": {"drone_unlock": 1.0}},
+	{"id": "magnetic_fusion", "display_name": "Magnetic Fusion Containment", "era": 7, "research_point_cost": 70000.0, "prerequisites": ["semiconductor_lithography"], "modifiers": {"fusion_unlock": 1.0}},
+	{"id": "autonomous_orbital_robotics", "display_name": "Orbital Pioneer Robotics", "era": 7, "research_point_cost": 75000.0, "prerequisites": ["autonomous_drones"], "modifiers": {"vanguard_unlock": 1.0}},
+	{"id": "orbital_tether_materials", "display_name": "Carbon-Nanotube Tethers", "era": 8, "research_point_cost": 160000.0, "prerequisites": ["magnetic_fusion", "autonomous_orbital_robotics"], "modifiers": {"orbital_ring_unlock": 1.0}},
+	{"id": "antimatter_ion_drive", "display_name": "Antimatter-Catalyzed Ion Drive", "era": 8, "research_point_cost": 180000.0, "prerequisites": ["orbital_tether_materials"], "modifiers": {"colonization_launch_success_bonus": 0.08}},
+	{"id": "closed_ecology_domes", "display_name": "Closed-Loop Biosphere Domes", "era": 8, "research_point_cost": 180000.0, "prerequisites": ["orbital_tether_materials"], "modifiers": {"colonization_launch_success_bonus": 0.08}},
+	{"id": "magnetic_radiation_shielding", "display_name": "Magnetospheric Ship Shielding", "era": 8, "research_point_cost": 180000.0, "prerequisites": ["orbital_tether_materials"], "modifiers": {"colonization_launch_success_bonus": 0.08}}
+  ]
+}
